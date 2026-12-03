@@ -51,15 +51,15 @@ final class RootController: UIViewController, WKNavigationDelegate {
         web.navigationDelegate = self
         view = web
         web.load(URLRequest(url: URL(string: LocalAssets.origin + "index.html")!))
-        NotificationCenter.default.addObserver(self, selector: #selector(hide),
+        NotificationCenter.default.addObserver(self, selector: #selector(appDidBackground),
              name: UIApplication.didEnterBackgroundNotification, object: nil)
-        NotificationCenter.default.addObserver(self, selector: #selector(show),
+        NotificationCenter.default.addObserver(self, selector: #selector(appWillForeground),
              name: UIApplication.willEnterForegroundNotification, object: nil)
     }
-    @objc private func hide() {
+    @objc private func appDidBackground() {
         web?.evaluateJavaScript("dispatchEvent(new Event('pagehide'))", completionHandler: nil)
     }
-    @objc private func show() {
+    @objc private func appWillForeground() {
         web?.evaluateJavaScript("dispatchEvent(new Event('pageshow'))", completionHandler: nil)
     }
     func webView(_ webView: WKWebView, decidePolicyFor action: WKNavigationAction,
