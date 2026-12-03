@@ -11,7 +11,7 @@ const guest = await readFile(input);
 if (guest.length !== metadata.size || sha(guest) !== digest) throw Error('artifact digest mismatch');
 if (mode === 'wasm') wasmModule(guest);
 else new TextDecoder('utf-8',{fatal:true}).decode(guest); // trusted compiler output, not JS validation
-const names = ['index.html','ui.mjs','runtime.mjs'];
+const names = ['index.html','ui.mjs','runtime.mjs','controller.mjs'];
 const files = await Promise.all(names.map(async name => [name, await readFile(new URL(name, import.meta.url))]));
 const worker = mode === 'wasm'
   ? "import {runWasm} from './runtime.mjs';\ntry { const r = await fetch('./guest.wasm', {redirect:'error'}); if (!r.ok) throw Error('load'); postMessage(runWasm(new Uint8Array(await r.arrayBuffer()))); } catch { postMessage(null); }\n"
