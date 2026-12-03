@@ -27,7 +27,7 @@ mapfile -d '' classes < <(find "$work/classes" -type f -name '*.class' -print0)
 keytool -genkeypair -keystore "$work/test.p12" -storetype PKCS12 -storepass android -keypass android -alias test -keyalg RSA -keysize 2048 -validity 2 -dname CN=Atto-Test >/dev/null 2>&1
 "$tools/apksigner" sign --ks "$work/test.p12" --ks-pass pass:android --key-pass pass:android --out "$work/signed.apk" "$work/aligned.apk"
 "$tools/apksigner" verify --verbose "$work/signed.apk"
-"$tools/aapt2" dump badging "$work/signed.apk" | head -n 10
+"$tools/aapt2" dump badging "$work/signed.apk" | sed -n '1,10p'
 # Exclusive publication, no overwrite. Caller owns destination directory.
 ( set -o noclobber; cat "$work/signed.apk" > "$output" )
 sha256sum "$output"
