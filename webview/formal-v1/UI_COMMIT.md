@@ -14,3 +14,15 @@ The model assumes current host facts and one atomic publication point.
 It is not an implementation refinement proof, does not implement commit,
 and does not establish OS-thread identification, real permission timing,
 native UI rollback, or concurrent rendering correctness.
+
+## Scalar reference transition
+
+The companion C function returns the decision, next revision and next scalar
+payload by value. The trusted host must publish the pair at its serialized
+commit point; no platform widgets or mutable host state are modified by this
+function. The existing 1,638,400-case ordered-guard partition now compares
+the returned transition against the decision oracle, checks preservation on
+rejection and replays each admitted request at the next revision. Admitted
+maximum-byte cases exercise revision MAX-1 to MAX. This is bounded
+implementation evidence, not a general C refinement proof or concurrent
+publication guarantee.
