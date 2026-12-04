@@ -1,0 +1,12 @@
+pub fnc counter_step(int count, int command): int {
+  if count < 0 then return 0 - 1; else
+    if count > 100 then return 0 - 1; else
+      if command eq 1 then return 0; else
+        if command eq 0 then
+          if count eq 100 then return 100; else return count + 1; fi
+        else return 0 - 1; fi
+      fi
+    fi
+  fi
+}
+pub fnc main(): int { return 42; }

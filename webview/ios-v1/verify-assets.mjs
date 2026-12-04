@@ -5,7 +5,7 @@ import {createHash} from 'node:crypto';
 const [input,output]=process.argv.slice(2);
 assert.ok(input&&output);
 const manifest=JSON.parse(await readFile(join(input,'manifest.json'),'utf8'));
-assert.ok(['mobile-webview-scalar-v1','mobile-webview-counter-v1'].includes(manifest.profile));
+assert.ok(['mobile-webview-scalar-v1','mobile-webview-counter-v1','mobile-webview-compiled-counter-v1'].includes(manifest.profile));
 assert.ok(['js','wasm'].includes(manifest.backend));
 const guestName=manifest.backend==='wasm'?'guest.wasm':'guest.mjs';
 const names=['index.html','ui.mjs','controller.mjs','runtime.mjs','worker.mjs',guestName];
