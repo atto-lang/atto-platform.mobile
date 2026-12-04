@@ -5,10 +5,13 @@ import {join,resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {spawnSync} from 'node:child_process';
 import {runWasm,runJS} from '../scalar-v1/runtime.mjs';
-const [backend,compiler,extra]=process.argv.slice(2);
+const [backend,compiler,extra,visibility='public']=process.argv.slice(2);
+assert.ok(['public','private'].includes(visibility));
 assert.ok(['wasm','js','llvm','forge','cranelift'].includes(backend)&&compiler);
 const {compileProgramV2}=backend==='js'?await import(pathToFileURL(resolve(compiler,'src/program-v2.mjs'))):{};
-const core=await readFile(new URL('counter-step.atto',import.meta.url),'utf8');
+const publicCore=await readFile(new URL('counter-step.atto',import.meta.url),'utf8');
+assert.ok(publicCore.startsWith('pub fnc counter_step('));
+const core=visibility==='private'?publicCore.slice(4):publicCore;
 const dir=await mkdtemp(join(tmpdir(),'atto-counter-transition-'));
 const source=join(dir,'case.atto'), artifact=join(dir,'case.out'), exe=join(dir,'case.exe'), host=join(dir,'host.c');
 const literal=n=>n<0?'(0 - '+(-n)+')':String(n);
@@ -25,12 +28,12 @@ try {
   await writeFile(source,input);
   await rm(artifact,{force:true});await rm(exe,{force:true});
   if(backend==='wasm'){run(resolve(compiler),[source,'-o',artifact]);assert.equal(runWasm(await readFile(artifact)),'42');}
-  if(backend==='js'){const ns=await import('data:text/javascript,'+encodeURIComponent(compileProgramV2(input)));assert.equal(ns.main(),42n);assert.equal(ns.counter_step(BigInt(count),BigInt(command)),BigInt(expected));}
+  if(backend==='js'){const ns=await import('data:text/javascript,'+encodeURIComponent(compileProgramV2(input)));assert.equal(ns.main(),42n);if(visibility==='public')assert.equal(ns.counter_step(BigInt(count),BigInt(command)),BigInt(expected));else assert.equal(Object.hasOwn(ns,'counter_step'),false);}
   if(backend==='llvm'){run(resolve(compiler),[source,'-o',exe]);assert.deepEqual([...((await readFile(exe)).subarray(0,5))],[127,69,76,70,2]);run(exe,[],42);}
   if(backend==='forge'){const cpp=artifact+'.cpp';await rm(cpp,{force:true});run(resolve(compiler),[source,'-o',cpp]);run('c++',['-std=c++20','-O2','-I',resolve(extra,'include'),cpp,'-o',exe]);assert.equal(run(exe,[]).trim(),'42');}
   if(backend==='cranelift'){await writeFile(artifact,run(resolve(compiler),['emit-object',source],0,true));run('cc',[host,artifact,'-o',exe]);assert.equal(run(exe,[]).trim(),'42');}
   console.log('COUNTER_GUEST_CASE '+backend+' '+(++cases)+' '+count+' '+command+' '+expected);
  }
  assert.equal(cases,24);
- console.log('COUNTER_GUEST_PASS '+backend+' '+cases);
+ console.log('COUNTER_GUEST_PASS '+backend+' '+cases+' '+visibility);
 }finally{await rm(dir,{recursive:true,force:true});}
