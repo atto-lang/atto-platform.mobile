@@ -3,6 +3,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
 <title>Atto Mobile</title></head><body>
-<h1>Atto Mobile</h1><p>Count: <span id="count" role="status">0</span></p><p id="status">Ready</p>
+<h1>Atto Mobile</h1><section id="counter-page" aria-label="Counter screen"><p>Count: <span id="count" role="status">0</span></p><p id="status">Ready</p>
 <button id="run" type="button">Increment</button><button id="reset" type="button">Reset</button>
+<button id="details" type="button">Details</button></section>
+<section id="details-page" aria-label="Details screen" hidden><h2>Counter details</h2><p>Saved count: <span id="saved-count">0</span></p><button id="back" type="button">Back to counter</button></section>
 <script type="module" src="./ui.mjs"></script></body></html>

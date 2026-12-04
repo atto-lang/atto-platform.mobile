@@ -38,3 +38,20 @@ export function createCounter({createWorker,schedule,cancel,publish}){
   render();
   return Object.freeze({increment:()=>start(0),reset:()=>start(1),hide,show});
 }
+
+// Finite internal screen navigation. Page visibility and route admission
+// are independent; the counter is active only when both permit it.
+export function createNavigation({counter,publish}){
+  let route='counter',visible=true,admitted=true;
+  function reconcile(){
+    const next=visible&&route==='counter';
+    if(next!==admitted){admitted=next;if(next)counter.show();else counter.hide();}
+    publish({route,visible});
+  }
+  function details(){if(!visible||route!=='counter')return;route='details';reconcile();}
+  function back(){if(!visible||route!=='details')return;route='counter';reconcile();}
+  function hide(){if(!visible)return;visible=false;reconcile();}
+  function show(){if(visible)return;visible=true;reconcile();}
+  publish({route,visible});
+  return Object.freeze({details,back,hide,show});
+}
