@@ -39,3 +39,30 @@ assert.equal(h.view.count,100);h.api.increment();assert.equal(h.workers.length,1
 h.api.reset();assert.equal(h.view.count,100);
 h.workers[100].onmessage({data:'0'});assert.equal(h.view.count,0);
 console.log('COMPILED_COUNTER_MODEL_PASS 32768 163840 100');
+
+// Targeted supersession, malformed results, and worker setup failure.
+const s=harness();
+s.api.increment();s.workers[0].onmessage({data:'1'});
+s.api.increment();s.api.reset();
+assert.equal(s.view.count,1);
+assert.equal(s.workers[1].closed,1);
+const prior=s.publications.length;
+s.workers[1].onmessage({data:'2'});s.timers[1].fn();
+assert.equal(s.publications.length,prior);
+s.workers[2].onmessage({data:'0'});assert.equal(s.view.count,0);
+const malformed=[null,undefined,0,1,1n,{},[], '', '01','-1','101','1.0',' 1','1\n','+1','2'];
+for(const data of malformed){
+ s.api.increment();s.workers.at(-1).onmessage({data});
+ assert.equal(s.view.count,0);assert.equal(s.view.message,'Invalid result');
+}
+for(const failAt of ['create','schedule','post']){
+ let v,closed=0,cancelled=0;
+ const api=createCounter({
+  createWorker:()=>{if(failAt==='create')throw Error('injected');return {terminate(){closed++},postMessage(){if(failAt==='post')throw Error('injected')}}},
+  schedule:()=>{if(failAt==='schedule')throw Error('injected');return 1;},
+  cancel:id=>{if(id!==null)cancelled++},publish:x=>v=x
+ });
+ api.increment();assert.equal(v.count,0);assert.equal(v.disabled,false);
+ assert.equal(closed,failAt==='create'?0:1);assert.equal(cancelled,failAt==='post'?1:0);
+}
+console.log('COMPILED_COUNTER_SUPERSESSION_AND_NEGATIVES_PASS '+malformed.length+' 3');
