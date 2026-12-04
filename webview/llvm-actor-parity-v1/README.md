@@ -1,0 +1,2 @@
+# Native LLVM bounded actor parity probe
+The existing native actor method syntax is used rather than the canonical ActorMail receiver. Real compiler IR is linked to the existing ActorOwnedI64Heap and a trusted serial turn driver; the driver supplies commands, never guest state. Same 224 command sequence as the restricted Rust/JS corpus, two independent heaps. O0/O2 and ASan/UBSan lanes. A compiler rejection or link failure remains a capability gap. No claim of canonical syntax parity, production scheduler, device integration, or complete zero-GC guarantee.

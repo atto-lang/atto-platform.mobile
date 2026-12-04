@@ -1,0 +1,15 @@
+// Legacy native actor method ABI: equivalent bounded receive transition.
+define actor Counter as {
+    let total: int = 0;
+    pub fnc on_message(int command): int {
+        if command eq 0 then
+            if total < 100 then
+                total = total + 1;
+            fi
+        fi
+        if command eq 1 then
+            total = 0;
+        fi
+        return total;
+    }
+}
