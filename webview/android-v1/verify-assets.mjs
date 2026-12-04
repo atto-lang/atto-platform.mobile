@@ -6,7 +6,7 @@ const [input,output]=process.argv.slice(2);
 assert.ok(input&&output);
 const names=['index.html','ui.mjs','controller.mjs','runtime.mjs','worker.mjs'];
 const manifest=JSON.parse(await readFile(join(input,'manifest.json'),'utf8'));
-assert.equal(manifest.profile,'mobile-webview-scalar-v1');
+assert.ok(['mobile-webview-scalar-v1','mobile-webview-counter-v1'].includes(manifest.profile));
 assert.ok(['wasm','js'].includes(manifest.backend));
 names.push(manifest.backend==='wasm'?'guest.wasm':'guest.mjs');
 assert.deepEqual(Object.keys(manifest.files).sort(),[...names].sort());
