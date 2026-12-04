@@ -3,14 +3,14 @@
 export function createCounter({createWorker,schedule,cancel,publish}) {
   let count=0, hidden=false, active=null, message='Ready';
   const render=()=>publish({count,message,disabled:hidden||!!active||count===100,resetDisabled:hidden});
-  function stop(ticket,next,apply=false) {
+  function stop(ticket,next,apply=false,publishNow=true) {
     if(active!==ticket)return;
     active=null;
     cancel(ticket.deadline);
     ticket.worker.terminate();
     if(apply) count++;
     message=next;
-    render();
+    if(publishNow)render();
   }
   function increment(){
     if(hidden||active||count===100)return;
@@ -25,7 +25,7 @@ export function createCounter({createWorker,schedule,cancel,publish}) {
   }
   function reset(){
     if(hidden)return;
-    if(active)stop(active,'Ready');
+    if(active)stop(active,'Ready',false,false);
     count=0;message='Ready';render();
   }
   function hide(){
