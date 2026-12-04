@@ -8,3 +8,5 @@ request. No actor-owned state, arbitrary guest trust, or native UI claim.
 WASM uses Rust #1199's opt-in ABI; JS uses public counter_step.
 Package with scalar-v1/pack.mjs ... compiled-counter. Existing profiles
 remain unchanged. Native shell allowlist and six-asset shape are unchanged.
+
+JS public export wrappers dispatch on rest argument count. Their Function.length is not Atto source arity. Require exact namespace and callable type, pass exactly two checked BigInts, and let the trusted compiler wrapper validate arity/types. The runtime test invokes actual generated artifacts on all 202 valid state/command combinations before device testing, plus 24 rejection checks. No relaxation of WASM signature or guest trust boundary.
