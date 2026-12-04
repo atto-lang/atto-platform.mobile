@@ -1,0 +1,2 @@
+# FIFO refinement
+Seven abstract ring slot and sequence obligations, two weakened controls. Bounded executable comparison covers 65,536 traces and 458,752 transitions across capacities 1–4, including non-power-of-two capacity 3. Tests compare the real mailbox implementation with a list reference and cover wraparound, full rejection, wrong IDs and copy-on-admission. Not a proof of asynchronous concurrent execution or arbitrary guest behavior.
