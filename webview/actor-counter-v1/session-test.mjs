@@ -32,4 +32,12 @@ let failures=0;const rejected=[];
 const bad=createActorEndpoint({load:async()=>{failures++;throw Error('load')},reply:x=>rejected.push(x)});
 await bad({id:0,command:0});await bad({id:0,command:0});
 assert.equal(failures,1);assert.deepEqual(rejected,[{ok:false,terminal:true},{ok:false,terminal:true}]);
+// Actual compiler-produced malformed output witness. A receive may mutate
+// before its output is rejected; the session must never admit another one.
+const mutant=new Uint8Array(await readFile(process.argv[3]));
+const poison=createActorSession(mutant);
+assert.deepEqual(poison.command({id:0,command:0}),{id:0,ok:false,terminal:true});
+assert.deepEqual(poison.command({id:0,command:0}),{ok:false,terminal:true});
+assert.deepEqual(poison.command({id:1,command:1}),{ok:false,terminal:true});
 console.log('MOBILE_PERSISTENT_ACTOR_SESSION_PASS '+calls+' 14 2');
+console.log('MOBILE_ACTOR_TERMINAL_POISON_PASS 3');

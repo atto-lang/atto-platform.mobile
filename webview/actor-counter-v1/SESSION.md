@@ -9,3 +9,5 @@ uncertain command or silently reinitialize from a UI copy. The worker entry is
 a candidate for a later mobile profile; it is not packaged or installed yet.
 No durability, arbitrary guest safety, concurrent receive, native widgets, or
 JavaScript actor parity is claimed. Existing mobile profiles stay unchanged.
+
+Scalar actor ABI includes one exported 64 KiB memory. Admission requires its initial size and non-shared buffer; no host access is exposed. The pinned compiler emits fixed memory; the host does not prove arbitrary module limits. The new compiled invalid-output control verifies terminal poisoning. The abstract session model checks seven obligations and two weakened admission controls; it models serialized logical admissions, not the complete worker or browser.

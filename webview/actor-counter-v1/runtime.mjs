@@ -7,7 +7,7 @@ export function createActorSession(bytes){
  const imports=WebAssembly.Module.imports(mod).map(x=>x.module+':'+x.name+':'+x.kind).sort();
  if(imports.join(',')!=='atto:print_i64:function,atto:print_newline:function')throw Error('invalid actor imports');
  const exports=WebAssembly.Module.exports(mod).map(x=>x.name+':'+x.kind).sort();
- if(exports.join(',')!=='actor_init:function,actor_receive:function,main:function,panic_code:global')throw Error('invalid actor exports');
+ if(exports.join(',')!=='actor_init:function,actor_receive:function,main:function,memory:memory,panic_code:global')throw Error('invalid actor exports');
  let phase='initializing',next=0,output=null,newline=false;
  const instance=new WebAssembly.Instance(mod,{atto:{
   print_i64(value){
@@ -20,6 +20,9 @@ export function createActorSession(bytes){
   }
  }});
  const e=instance.exports;
+ // The scalar actor emitter includes one private 64 KiB linear memory.
+ // Never expose the instance or memory to the caller or write into it.
+ if(!(e.memory instanceof WebAssembly.Memory)||!(e.memory.buffer instanceof ArrayBuffer)||e.memory.buffer.byteLength!==65536)throw Error('invalid actor memory');
  if(e.actor_init.length!==1||e.actor_receive.length!==3||e.main.length!==0||e.panic_code.value!==0)throw Error('invalid actor ABI');
  e.actor_init(0);
  if(e.panic_code.value!==0)throw Error('actor init failed');
