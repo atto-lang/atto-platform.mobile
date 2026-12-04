@@ -34,6 +34,17 @@ typedef enum atto_mobile_ui_decision_v1 {
 atto_mobile_ui_decision_v1 atto_mobile_ui_preflight_v1(
     const atto_mobile_ui_intent_v1 *intent,
     const atto_mobile_ui_host_v1 *host);
+/* Scalar transaction transition, by value. The trusted serialized host owns
+ * publication of the returned pair; this does not mutate a native UI or
+ * synchronize threads. Rejected transitions preserve both values. */
+typedef struct atto_mobile_ui_scalar_commit_v1 {
+    atto_mobile_ui_decision_v1 decision;
+    uint64_t revision, payload;
+} atto_mobile_ui_scalar_commit_v1;
+
+atto_mobile_ui_scalar_commit_v1 atto_mobile_ui_commit_scalar_v1(
+    atto_mobile_ui_intent_v1 intent, atto_mobile_ui_host_v1 host,
+    uint64_t current_payload, uint64_t replacement);
 #ifdef __cplusplus
 }
 #endif

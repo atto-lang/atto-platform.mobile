@@ -25,8 +25,21 @@ uint32_t mobile_case(uint32_t mask, uint32_t b, uint32_t o, uint32_t rev) {
     h.actor_grant = !(mask & 8192u);
     if (rev == 1) i.expected_revision = 4;
     if (rev >= 2) h.revision = UINT64_MAX;
+    if (rev == 0 && b == 65536) { h.revision = UINT64_MAX - 1; i.expected_revision = h.revision; }
     if (rev == 2) i.expected_revision = UINT64_MAX;
-    return (uint32_t)atto_mobile_ui_preflight_v1(&i, &h);
+    const atto_mobile_ui_decision_v1 d = atto_mobile_ui_preflight_v1(&i, &h);
+    const uint64_t before = UINT64_C(0x0123456789abcdef);
+    const uint64_t after = UINT64_C(0xfedcba9876543210);
+    atto_mobile_ui_scalar_commit_v1 c = atto_mobile_ui_commit_scalar_v1(i, h, before, after);
+    if (c.decision != d) return UINT32_MAX;
+    if (d == ATTO_MOBILE_UI_ADMISSIBLE) {
+        if (c.revision != h.revision + 1 || c.payload != after) return UINT32_MAX;
+        h.revision = c.revision;
+        c = atto_mobile_ui_commit_scalar_v1(i, h, after, before);
+        if (c.decision != ATTO_MOBILE_UI_STALE_REVISION ||
+            c.revision != h.revision || c.payload != after) return UINT32_MAX;
+    } else if (c.revision != h.revision || c.payload != before) return UINT32_MAX;
+    return (uint32_t)d;
 }
 
 #ifndef MOBILE_WASM
