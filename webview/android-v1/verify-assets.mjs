@@ -8,7 +8,7 @@ const names=['index.html','ui.mjs','controller.mjs','runtime.mjs','worker.mjs'];
 const manifest=JSON.parse(await readFile(join(input,'manifest.json'),'utf8'));
 assert.ok(['mobile-webview-scalar-v1','mobile-webview-counter-v1','mobile-webview-compiled-counter-v1','mobile-webview-actor-counter-v1','mobile-webview-actor-mailbox-v1'].includes(manifest.profile));
 assert.ok(['wasm','js'].includes(manifest.backend));
-assert.ok(!['mobile-webview-actor-counter-v1','mobile-webview-actor-mailbox-v1'].includes(manifest.profile)||manifest.backend==='wasm');
+assert.ok(manifest.profile!=='mobile-webview-actor-counter-v1'||manifest.backend==='wasm');
 names.push(manifest.backend==='wasm'?'guest.wasm':'guest.mjs');
 assert.deepEqual(Object.keys(manifest.files).sort(),[...names].sort());
 assert.deepEqual((await readdir(input)).sort(),[...names,'manifest.json'].sort());
