@@ -11,12 +11,12 @@ const metadata = await stat(input);
 if (!metadata.isFile() || metadata.size === 0 || metadata.size > 1048576) throw Error('invalid artifact size');
 const guest = await readFile(input);
 if (guest.length !== metadata.size || sha(guest) !== digest) throw Error('artifact digest mismatch');
-if(['actor-counter','actor-mailbox'].includes(profile)&&mode!=='wasm')throw Error('actor-counter requires WASM');
+if(profile==='actor-counter'&&mode!=='wasm')throw Error('actor-counter requires WASM');
 if (mode === 'wasm') (['actor-counter','actor-mailbox'].includes(profile)?createActorSession:profile==='compiled-counter'?callableModule:wasmModule)(guest);
 else new TextDecoder('utf-8',{fatal:true}).decode(guest); // trusted compiler output, not JS validation
 const names = ['index.html','ui.mjs','runtime.mjs','controller.mjs'];
-const files = await Promise.all(names.map(async name => [name, await readFile(new URL(profile==='actor-mailbox'&&name!=='runtime.mjs'?'../actor-mailbox-v1/'+name:['actor-counter','actor-mailbox'].includes(profile)?'../actor-counter-v1/'+name:profile==='compiled-counter'?'../compiled-counter-v1/'+name:profile==='counter' && name!=='runtime.mjs' ? '../counter-v1/'+name : name, import.meta.url))]));
-const worker = ['actor-counter','actor-mailbox'].includes(profile)?await readFile(new URL('../actor-counter-v1/worker-wasm.mjs',import.meta.url)):profile==='compiled-counter' ? await readFile(new URL('../compiled-counter-v1/worker-'+mode+'.mjs',import.meta.url)) : mode === 'wasm'
+const files = await Promise.all(names.map(async name => [name, await readFile(new URL(profile==='actor-mailbox'&&mode==='js'&&name==='runtime.mjs'?'../actor-mailbox-v1/runtime-js.mjs':profile==='actor-mailbox'&&name!=='runtime.mjs'?'../actor-mailbox-v1/'+name:['actor-counter','actor-mailbox'].includes(profile)?'../actor-counter-v1/'+name:profile==='compiled-counter'?'../compiled-counter-v1/'+name:profile==='counter' && name!=='runtime.mjs' ? '../counter-v1/'+name : name, import.meta.url))]));
+const worker = profile==='actor-mailbox'&&mode==='js'?await readFile(new URL('../actor-mailbox-v1/worker-js.mjs',import.meta.url)):['actor-counter','actor-mailbox'].includes(profile)?await readFile(new URL('../actor-counter-v1/worker-wasm.mjs',import.meta.url)):profile==='compiled-counter' ? await readFile(new URL('../compiled-counter-v1/worker-'+mode+'.mjs',import.meta.url)) : mode === 'wasm'
   ? "import {runWasm} from './runtime.mjs';\ntry { const r = await fetch('./guest.wasm', {redirect:'error'}); if (!r.ok) throw Error('load'); postMessage(runWasm(new Uint8Array(await r.arrayBuffer()))); } catch { postMessage(null); }\n"
   : "import {runJS} from './runtime.mjs';\ntry { postMessage(runJS(await import('./guest.mjs'))); } catch { postMessage(null); }\n";
 if(profile==='actor-mailbox'){
