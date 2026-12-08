@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import {createHostGate} from './gate.mjs';
 let traces=0,steps=0;
+for(const grants of [Array(1),[undefined],["microphone"],null]) assert.throws(()=>createHostGate({capacity:1,grants}));
 for(const capacity of [1,2,3]) for(let n=0;n<8**5;n++) {
   const gate=createHostGate({capacity,grants:['network','camera']});
   let phase='foreground',next=0,x=n;
