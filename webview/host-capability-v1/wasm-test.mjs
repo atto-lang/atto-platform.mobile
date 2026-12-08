@@ -24,4 +24,5 @@ assert.equal(w.gate_init(0,owner+1n,1,1),1);assert.equal(w.gate_init(1,owner+2n,
 assert.equal(w.gate_issue(0,0),0n);assert.equal(w.gate_issue(1,0),0n);
 assert.equal(w.gate_finish(0,owner+2n,0n),0);assert.equal(w.gate_finish(0,owner+1n,0n),1);assert.equal(w.gate_finish(0,owner+1n,0n),0);
 assert.equal(w.gate_init(0,owner+3n,1,1),1);assert.equal(w.gate_issue(0,0),0n);assert.equal(w.gate_finish(0,owner+1n,0n),0);assert.equal(w.gate_init(1,owner+1n,1,1),0);
+assert.equal(w.gate_init(1,owner+3n,1,1),0);assert.equal(w.gate_init(0,owner+4n,1,1),1);assert.equal(w.gate_init(1,owner+3n,1,1),0);
 console.log('MOBILE_WASM_JS_GATE_PARITY_PASS',String(owner),steps);
