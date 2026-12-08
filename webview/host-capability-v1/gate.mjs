@@ -3,7 +3,7 @@ const known = new Set(['network','storage','camera','location','sensor']);
 const states = new Set(['foreground','background','suspended','terminated']);
 export function createHostGate({capacity,grants}) {
   if (!Number.isInteger(capacity) || capacity < 1 || capacity > 256 ||
-      !Array.isArray(grants) || grants.some(g=>!known.has(g))) throw Error('invalid host gate configuration');
+      !Array.isArray(grants) || Array.from(grants).some(g=>!known.has(g))) throw Error('invalid host gate configuration');
   const allowed = new Set(grants), pending = new Map();
   let phase='foreground', next=0;
   function cancelWhere(predicate) {
