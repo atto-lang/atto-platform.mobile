@@ -42,4 +42,6 @@ assert issue(0,0)==0 and issue(1,0)==0
 assert finish(0,owner+2,0)==0 and finish(0,owner+1,0)==1 and finish(0,owner+1,0)==0
 assert init(0,owner+3,1,1)==1 and issue(0,0)==0 and finish(0,owner+1,0)==0
 assert init(1,owner+1,1,1)==0
+assert init(1,owner+3,1,1)==0
+assert init(0,owner+4,1,1)==1 and init(1,owner+3,1,1)==0
 print('MOBILE_NATIVE_GATE_PASS',owner,steps)
