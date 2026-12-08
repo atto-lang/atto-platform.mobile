@@ -19,7 +19,7 @@ int cg_open(unsigned slot,uint64_t owner,unsigned capacity,unsigned grants){
  if(slot>=2 || !owner || !capacity || capacity>MAX || (grants&~31u))return BAD;
  if(!take())return BUSY;
  if(slots[slot].owner || owner<=highwater)return done(DENIED);
- slots[slot]=(Gate){.owner=owner,.capacity=capacity,.grants=grants};highwater=owner;return done(OK);
+ Gate *g=&slots[slot];g->owner=owner;g->next=0;g->phase=0;g->grants=grants;g->capacity=capacity;g->size=0;highwater=owner;return done(OK);
 }
 int cg_issue(unsigned slot,uint64_t owner,unsigned cap,uint64_t *out){
  if(!out || cap>=5)return BAD;
