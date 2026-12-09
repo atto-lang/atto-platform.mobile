@@ -1,0 +1,5 @@
+#include "unified.c"
+#include <assert.h>
+#include <stdio.h>
+int main(void){uint64_t e[256],x=777,n;int32_t fd;UReceipt r;for(unsigned i=0;i<256;i++){assert(ur_reserve(1,i,i,&e[i])==1);assert(ur_terminal(e[i],42)==1);assert(ur_close_claim(e[i],&fd)==1&&fd==(int32_t)i);assert(ur_closed(e[i])==1);assert(ur_apply(e[i],1,i,42)==1);assert(ur_ack(e[i],1,i)==1);}
+ assert(ur_reserve(2,0,0,&x)==0&&x==777);for(unsigned i=0;i<256;i++){assert(ur_ack(e[i],1,i)==2);assert(ur_forget(e[i],2,i)==0);assert(ur_forget(e[i],1,i)==1);assert(ur_ack(e[i],1,i)==0);assert(ur_peek(e[i],&r)==0);}assert(ur_count(&n)==1&&n==256);assert(ur_reserve(2,0,0,&x)==1&&x==257);assert(ur_ack(x,2,0)==0);assert(ur_forget(x,2,0)==0);assert(ur_request(x)==1);assert(ur_claim(x,&fd)==1);assert(ur_terminal(x,42)==1);assert(ur_close_claim(x,&fd)==0);assert(ur_done(x)==1);assert(ur_close_claim(x,&fd)==1);assert(ur_closed(x)==1);assert(ur_apply(x,2,0,42)==1);assert(ur_ack(x,2,0)==1);assert(ur_forget(x,2,0)==1);puts("UNIFIED_CAPACITY_PASS 256");}
