@@ -13,6 +13,10 @@ required=(
   _ores_mobile_clear_message
   _ores_mobile_dispatch
   _ores_mobile_dispatch_copy
+  _ores_mobile_handoff_message
+  _ores_mobile_messages_equal
+  _ores_mobile_copy_preflight
+  _ores_mobile_scratch_requirement
 )
 expected_set="$(printf '%s\n' "${required[@]}" | LC_ALL=C sort)"
 for archive in "$@"; do
