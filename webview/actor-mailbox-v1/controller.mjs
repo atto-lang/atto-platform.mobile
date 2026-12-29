@@ -17,7 +17,7 @@ export function createCounter({createWorker,schedule,cancel,publish,settle=()=>{
         data.count!==(t.request.command===1?0:Math.min(count+1,100))){stop();return;}
      cancel(t.timer);active=null;t.resolve(data);
     };
-    w.onerror=w.onmessageerror=()=>{if(w===worker)stop();};
+    w.onerror=w.onmessageerror=()=>{if(w===worker){stop();render();}};
    }
    const t={request,resolve,reject,timer:null};active=t;
    t.timer=schedule(()=>{if(active===t)stop();},5000);
