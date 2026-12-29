@@ -3,18 +3,20 @@ import { join } from 'node:path';
 import { createHash } from 'node:crypto';
 import { wasmModule } from './runtime.mjs';
 import { wasmModule as callableModule } from '../compiled-counter-v1/runtime.mjs';
+import { createActorSession } from '../actor-counter-v1/runtime.mjs';
 const sha = bytes => createHash('sha256').update(bytes).digest('hex');
 const [mode, input, digest, out, profile='scalar', ...extra] = process.argv.slice(2);
-if (extra.length || !['scalar','counter','compiled-counter'].includes(profile) || !['wasm','js'].includes(mode) || !input || !out || !/^[a-f0-9]{64}$/.test(digest ?? '')) throw Error('usage: node pack.mjs wasm|js artifact sha256 new-output-dir [scalar|counter|compiled-counter]');
+if (extra.length || !['scalar','counter','compiled-counter','actor-counter'].includes(profile) || !['wasm','js'].includes(mode) || !input || !out || !/^[a-f0-9]{64}$/.test(digest ?? '')) throw Error('usage: node pack.mjs wasm|js artifact sha256 new-output-dir [scalar|counter|compiled-counter|actor-counter]');
 const metadata = await stat(input);
 if (!metadata.isFile() || metadata.size === 0 || metadata.size > 1048576) throw Error('invalid artifact size');
 const guest = await readFile(input);
 if (guest.length !== metadata.size || sha(guest) !== digest) throw Error('artifact digest mismatch');
-if (mode === 'wasm') (profile==='compiled-counter'?callableModule:wasmModule)(guest);
+if(profile==='actor-counter'&&mode!=='wasm')throw Error('actor-counter requires WASM');
+if (mode === 'wasm') (profile==='actor-counter'?createActorSession:profile==='compiled-counter'?callableModule:wasmModule)(guest);
 else new TextDecoder('utf-8',{fatal:true}).decode(guest); // trusted compiler output, not JS validation
 const names = ['index.html','ui.mjs','runtime.mjs','controller.mjs'];
-const files = await Promise.all(names.map(async name => [name, await readFile(new URL(profile==='compiled-counter'?'../compiled-counter-v1/'+name:profile==='counter' && name!=='runtime.mjs' ? '../counter-v1/'+name : name, import.meta.url))]));
-const worker = profile==='compiled-counter' ? await readFile(new URL('../compiled-counter-v1/worker-'+mode+'.mjs',import.meta.url)) : mode === 'wasm'
+const files = await Promise.all(names.map(async name => [name, await readFile(new URL(profile==='actor-counter'?'../actor-counter-v1/'+name:profile==='compiled-counter'?'../compiled-counter-v1/'+name:profile==='counter' && name!=='runtime.mjs' ? '../counter-v1/'+name : name, import.meta.url))]));
+const worker = profile==='actor-counter'?await readFile(new URL('../actor-counter-v1/worker-wasm.mjs',import.meta.url)):profile==='compiled-counter' ? await readFile(new URL('../compiled-counter-v1/worker-'+mode+'.mjs',import.meta.url)) : mode === 'wasm'
   ? "import {runWasm} from './runtime.mjs';\ntry { const r = await fetch('./guest.wasm', {redirect:'error'}); if (!r.ok) throw Error('load'); postMessage(runWasm(new Uint8Array(await r.arrayBuffer()))); } catch { postMessage(null); }\n"
   : "import {runJS} from './runtime.mjs';\ntry { postMessage(runJS(await import('./guest.mjs'))); } catch { postMessage(null); }\n";
 files.push(['worker.mjs',Buffer.from(worker)], [mode === 'wasm' ? 'guest.wasm':'guest.mjs',guest]);
