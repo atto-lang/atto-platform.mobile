@@ -25,6 +25,8 @@ export function runWasm(bytes,count,command){
 }
 export function runJS(ns,count,command){
   const input=args(count,command);
-  if(Object.keys(ns).sort().join(',')!=='counter_step,main'||typeof ns.main!=='function'||typeof ns.counter_step!=='function'||ns.counter_step.length!==2||ns.main.length!==0)throw Error('invalid ABI');
+  if(Object.keys(ns).sort().join(',')!=='counter_step,main'||typeof ns.main!=='function'||typeof ns.counter_step!=='function')throw Error('invalid ABI');
+  // Generated ESM callables are rest-argument dispatchers; Function.length
+  // is not the source arity. The trusted compiler checks the exact invocation.
   return result(ns.counter_step(...input));
 }
