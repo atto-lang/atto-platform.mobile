@@ -33,3 +33,21 @@ w.onmessage({data:{id:0,ok:true,count:1}});assert.equal(view.count,1);
 nav.hide();nav.show();assert.equal(screen.route,'details');api.increment();assert.equal(sent.length,1);
 nav.back();api.reset();w.onmessage({data:{id:1,ok:true,count:0}});assert.equal(view.count,0);assert.equal(created,1);
 console.log('MOBILE_ACTOR_UI_MODEL_PASS 32768 163840');
+
+function harness(){
+ let view,w,created=0,closed=0,sent=[],timers=[];
+ const api=createCounter({createWorker:()=>{created++;w={postMessage:v=>sent.push(v),terminate(){closed++;}};return w;},schedule:fn=>{timers.push(fn);return timers.length-1;},cancel:()=>{},publish:v=>view=v});
+ return {api,sent,timers,get w(){return w},get view(){return view},get created(){return created},get closed(){return closed}};
+}
+for(const data of [null,{}, {id:1,ok:true,count:1},{id:0,ok:false,count:1},{id:0,ok:true,count:2},{id:0,ok:true,count:1,extra:0}]){
+ const h=harness();h.api.increment();h.w.onmessage({data});
+ assert.equal(h.view.count,0);assert.equal(h.view.message,'Session stopped');
+ h.api.show();h.api.reset();h.api.increment();assert.equal(h.created,1);assert.equal(h.closed,1);assert.equal(h.sent.length,1);
+ h.w.onmessage({data:{id:0,ok:true,count:1}});assert.equal(h.view.count,0);
+}
+const q=harness();q.api.increment();q.api.hide();
+q.w.onmessage({data:{id:0,ok:true,count:1}});assert.equal(q.view.count,1);assert.equal(q.view.disabled,true);
+q.api.show();q.api.reset();q.api.increment();assert.equal(q.sent.length,2);q.timers[0]();
+q.w.onmessage({data:{id:1,ok:true,count:0}});assert.equal(q.view.count,0);assert.equal(q.closed,0);
+q.w.onmessage({data:{id:1,ok:true,count:0}});assert.equal(q.view.message,'Session stopped');assert.equal(q.closed,1);
+console.log('MOBILE_ACTOR_UI_DIRECTED_PASS 6 1');
