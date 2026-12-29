@@ -21,3 +21,17 @@ atto_mobile_ui_decision_v1 atto_mobile_ui_preflight_v1(
         return ATTO_MOBILE_UI_STALE_REVISION;
     return ATTO_MOBILE_UI_ADMISSIBLE;
 }
+
+atto_mobile_ui_scalar_commit_v1 atto_mobile_ui_commit_scalar_v1(
+    atto_mobile_ui_intent_v1 intent, atto_mobile_ui_host_v1 host,
+    uint64_t current_payload, uint64_t replacement) {
+    atto_mobile_ui_scalar_commit_v1 result = {
+        atto_mobile_ui_preflight_v1(&intent, &host), host.revision, current_payload
+    };
+    if (result.decision == ATTO_MOBILE_UI_ADMISSIBLE) {
+        /* The preflight excludes UINT64_MAX. Publish only the returned pair. */
+        result.revision = host.revision + UINT64_C(1);
+        result.payload = replacement;
+    }
+    return result;
+}
