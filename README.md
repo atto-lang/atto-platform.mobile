@@ -4,6 +4,10 @@
 
 Mobile compilation and runtime integration for AttoLang applications.
 
+## iPhone and Android plan
+
+**Planned, not working yet.** Atto code and actors compile to a native library with [atto-source.llvm](https://github.com/atto-lang/atto-source.llvm), for both iPhone and Android. A thin Swift or Kotlin app draws the screens and calls into it. See the [full plan](docs/IPHONE_ANDROID_PLAN.md) for the first step, the compiler choice and what is missing.
+
 ## Naming migration and language authority
 
 This repository is maintained at [atto-lang/atto-platform.mobile](https://github.com/atto-lang/atto-platform.mobile); use `https://github.com/atto-lang/atto-platform.mobile.git` for Git remotes and canonical `.atto` source examples. The normative language contract is [atto-spec](https://github.com/atto-lang/atto-spec), with executable guest evidence tracked by [atto-platform-conformance](https://github.com/atto-lang/atto-platform-conformance). Follow current ownership, borrowing, effects, actor, and syntax rules there; do not infer implemented features from a README or unexecuted CI.
